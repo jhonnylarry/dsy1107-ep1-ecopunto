@@ -68,7 +68,7 @@ flowchart LR
 | `kafka-controller-1..3` | `apache/kafka:4.1.2` (`process.roles=controller`) | Quórum Raft de metadatos: qué topics existen, qué broker lidera cada partición y qué réplicas están al día. Uno es el controller activo; con 3 nodos sobrevive a la caída de 1, porque necesita mayoría (2 de 3). Es el rol que antes cumplía ZooKeeper |
 | `kafka-broker-1..3` | `apache/kafka:4.1.2` (`process.roles=broker`, IDs 4–6) | Guardan las particiones: cada una tiene un líder y 2 réplicas en brokers distintos |
 | `kafka-init` | `apache/kafka:4.1.2` | Se ejecuta una vez y crea los topics con la configuración declarada en el Compose (`infra/kafka/crear-topics.sh`, `--if-not-exists`) |
-| `kafka-ui` | `ghcr.io/kafbat/kafka-ui:v1.5.0`, puerto 8089, con login | Administración visual de brokers, topics, particiones, mensajes y grupos |
+| `kafka-ui` | `ghcr.io/kafbat/kafka-ui:v1.5.0`, puerto 8089, con login (en AWS se abre por IP, `http://34.203.5.9:8089`: el dominio `.dev` exige HTTPS por HSTS) | Administración visual de brokers, topics, particiones, mensajes y grupos |
 
 Los puertos de los brokers **no se exponen a internet**; los microservicios llegan por la red interna `ecopunto-net`. Solo Kafka UI se publica, con usuario y contraseña.
 

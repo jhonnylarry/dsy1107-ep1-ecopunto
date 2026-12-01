@@ -25,7 +25,7 @@ docker logs -f --since 1m ecopunto-ms-notificaciones | grep -E "ESTADO|NOTIFICAC
 - Pestañas del navegador, en este orden:
   1. https://ecopunto.larraguibel.dev con la sesión del **administrador** iniciada, en *Monitoreo*.
   2. https://ecopunto.larraguibel.dev/admin-kafka (misma sesión).
-  3. http://ecopunto-api.larraguibel.dev:8089 (Kafka UI, ya con login).
+  3. http://34.203.5.9:8089 (Kafka UI, ya con login). Va por IP y no por el dominio: los dominios `.dev` están en la lista HSTS de los navegadores y obligan a usar HTTPS, que Kafka UI no tiene.
   4. Consola de AWS en API Gateway → `mld2c6mojh`.
   5. Entra ID → *Usuarios* y *App Roles*.
   6. Management UI de RabbitMQ (`:15672`), ya con login.
