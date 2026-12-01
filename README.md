@@ -1,8 +1,16 @@
-# EcoPunto · DSY1107 · Evaluaciones Parciales 1 a 4
+# EcoPunto · DSY1107 · Evaluaciones Parciales 1 a 6
 
 **Asignatura:** DSY1107 · Desarrollo Cloud Native I · Sección 002D  
 **Estudiante:** Jonathan Larraguibel
 
+> **EP5 / EP6 · Streaming de eventos con Kafka:** sensores de llenado publican una lectura por
+> contenedor cada 5 s en un clúster KRaft de 3 controllers y 3 brokers (topics con 3 particiones y
+> 3 réplicas). ms-monitoreo calcula el estado de cada contenedor, ms-estadisticas acumula lecturas y
+> ms-notificaciones avisa al entrar a crítico; ms-kafka-admin, Kafka UI y `deploy/kafka-admin.sh`
+> administran el clúster. Documentación completa en [`docs/streaming.md`](docs/streaming.md) ·
+> guion de la demo: [`docs/guion-demo-ep6.md`](docs/guion-demo-ep6.md) ·
+> evidencia: [`docs/evidencia/ep5-ep6/`](docs/evidencia/ep5-ep6/README.md).
+>
 > **EP3 / EP4 · Mensajería asíncrona con RabbitMQ:** el backend publica eventos y tareas que
 > procesan cuatro microservicios nuevos (notificaciones, estadísticas, tickets y administrador de
 > RabbitMQ) sobre un clúster de 2 nodos. Documentación completa en
@@ -18,7 +26,11 @@ Sistema para consultar puntos limpios de reciclaje y reportar si un material ya 
 | Frontend (Angular + MSAL) | https://ecopunto.larraguibel.dev |
 | API (AWS API Gateway, HTTP API) | https://mld2c6mojh.execute-api.us-east-1.amazonaws.com |
 | Ruta pública de ejemplo | https://mld2c6mojh.execute-api.us-east-1.amazonaws.com/public/puntos-limpios |
-| RabbitMQ Management UI | http://ecopunto-api.larraguibel.dev:15672 (nodo 1) · :15673 (nodo 2) |
+| RabbitMQ Management UI | http://34.203.5.9:15672 (nodo 1) · :15673 (nodo 2), con login |
+| Kafka UI | http://34.203.5.9:8089, con login |
+
+Las consolas de RabbitMQ y Kafka se abren por IP: los dominios `.dev` están en la lista HSTS de
+los navegadores, que obliga a usar HTTPS, y esas consolas solo responden por HTTP.
 
 El backend no se expone directamente: se accede a través del API Gateway. Las instancias
 corren en un laboratorio de AWS Academy, así que solo están disponibles mientras el
@@ -31,10 +43,11 @@ el repositorio incluye la plantilla `environment.example.ts`. Detalle del despli
 
 | Evaluación | Archivo |
 |---|---|
+| EP6 · Streaming de eventos con Kafka | [`docs/presentacion/EcoPunto-EP6.pptx`](docs/presentacion/EcoPunto-EP6.pptx) |
 | EP4 · Mensajería con RabbitMQ en la nube | [`docs/presentacion/EcoPunto-EP4.pptx`](docs/presentacion/EcoPunto-EP4.pptx) |
 | EP2 · Seguridad con Entra ID y API Gateway | [`docs/presentacion/EcoPunto-EP2.pptx`](docs/presentacion/EcoPunto-EP2.pptx) |
 
-El guion de la demo EP4 está en [`docs/guion-demo-ep4.md`](docs/guion-demo-ep4.md).
+Guiones de las demos: [`docs/guion-demo-ep6.md`](docs/guion-demo-ep6.md) (EP6) y [`docs/guion-demo-ep4.md`](docs/guion-demo-ep4.md) (EP4).
 
 ## Arquitectura
 
@@ -55,6 +68,15 @@ flowchart LR
     GW -->|"/api/tickets"| TIC
     GW -->|"/api/admin/*"| ADM["ms-rabbit-admin :8084"]
     ADM -->|"Management API"| MQ
+    SEN["ms-sensores :8085<br/>simulador + productor"] -->|"lecturas"| K{{"Clúster Kafka KRaft<br/>3 controllers + 3 brokers"}}
+    K -->|"lecturas"| MON["ms-monitoreo :8086"]
+    MON -->|"estado"| K
+    K -->|"lecturas"| EST
+    K -->|"estado"| NOTI
+    GW -->|"/api/sensores"| SEN
+    GW -->|"/api/monitoreo"| MON
+    GW -->|"/api/kafka-admin"| KADM["ms-kafka-admin :8087"]
+    KADM -->|"AdminClient"| K
     DNS["Cloudflare DNS<br/>+ Let's Encrypt"] -.->|"nombre + certificado"| FE
     DNS -.->|"nombre"| BE
 ```
@@ -62,6 +84,9 @@ flowchart LR
 Todo lo que está detrás del Gateway corre en la EC2 del backend con un único
 `docker-compose.yml`. Exchanges `ecopunto.events` (topic), `ecopunto.tareas` (direct) y
 `ecopunto.dlx`, con tres colas quorum y sus DLQ; detalle en [`docs/mensajeria.md`](docs/mensajeria.md).
+Kafka se agrega con `docker-compose.kafka.yml`: topics `ecopunto.sensores.lecturas` (delete, 7 días),
+`ecopunto.contenedores.estado` (compact) y `ecopunto.sensores.lecturas.DLT`, con 3 particiones,
+RF 3 y `min.insync.replicas=2`; detalle en [`docs/streaming.md`](docs/streaming.md).
 
 ## Estado
 
@@ -96,6 +121,11 @@ PATCH  /api/reportes/{id}/estado         → protegido, ROLE_ENCARGADO (publica 
 GET    /api/estadisticas                 → ms-estadisticas, autenticado
 GET    /api/tickets                      → ms-tickets, ROLE_ENCARGADO
 *      /api/admin/{queues|exchanges|bindings} → ms-rabbit-admin, ROLE_ADMIN
+GET    /api/sensores/contenedores        → ms-sensores, ROLE_ENCARGADO o ROLE_ADMIN
+POST   /api/sensores/lecturas            → ms-sensores, publica una lectura en Kafka
+POST   /api/sensores/contenedores/{id}/vaciar → ms-sensores, publica nivel 0
+GET    /api/monitoreo/{resumen|contenedores} → ms-monitoreo, ROLE_ENCARGADO o ROLE_ADMIN
+*      /api/kafka-admin/{cluster|topics|grupos} → ms-kafka-admin, ROLE_ADMIN
 ```
 
 ## Estructura
@@ -104,9 +134,10 @@ GET    /api/tickets                      → ms-tickets, ROLE_ENCARGADO
 dsy1107-ep1-ecopunto/
 ├── README.md
 ├── docker-compose.yml   ← PostgreSQL + clúster RabbitMQ (2 nodos) + backend + 4 microservicios
+├── docker-compose.kafka.yml ← clúster Kafka KRaft (3 controllers + 3 brokers), topics, Kafka UI y 3 microservicios
 ├── .env.example         ← variables y secretos (copiar a .env)
-├── infra/               ← configuración de RabbitMQ (clúster) y PostgreSQL (bases por servicio)
-├── deploy/              ← DNS dinámico (ddns/) y datos sintéticos para la demo
+├── infra/               ← configuración de RabbitMQ (clúster), Kafka (topics) y PostgreSQL (bases por servicio)
+├── deploy/              ← DNS dinámico (ddns/), datos sintéticos y kafka-admin.sh (CLI de Kafka)
 ├── docs/
 │   ├── mensajeria.md        ← diseño e implementación de la mensajería (EP3/EP4)
 │   ├── despliegue-ep3.md    ← despliegue en AWS del stack completo
@@ -117,19 +148,26 @@ dsy1107-ep1-ecopunto/
 │   └── evidencia/           ← evidencia por evaluación: ep2/, ep3-ep4/ y ep5-ep6/ (actual)
 ├── frontend/            ← Angular 22 + @azure/msal-angular
 ├── backend/             ← Spring Boot 4 · Java 21 · Resource Server OAuth2/JWT · PRODUCTOR
-├── ms-notificaciones/   ← consumidor: avisos de reportes creados y resueltos
-├── ms-estadisticas/     ← consumidor: contadores por estado, comuna y punto
+├── ms-notificaciones/   ← consumidor: avisos de reportes (RabbitMQ) y de contenedores críticos (Kafka)
+├── ms-estadisticas/     ← consumidor: contadores de reportes (RabbitMQ) y de lecturas de sensores (Kafka)
 ├── ms-tickets/          ← consumidor: tickets de mantención
-└── ms-rabbit-admin/     ← API REST para administrar colas, exchanges y bindings
+├── ms-rabbit-admin/     ← API REST para administrar colas, exchanges y bindings
+├── ms-sensores/         ← simulador de sensores y productor Kafka
+├── ms-monitoreo/        ← consumidor Kafka: estado de cada contenedor, publica cambios y maneja el DLT
+└── ms-kafka-admin/      ← API REST para administrar topics, configuración y consumer groups
 ```
 
-## Cómo correr el stack completo (EP3/EP4)
+## Cómo correr el stack completo (EP3 a EP6)
 
 ```bash
 cp .env.example .env      # contraseñas, cookie de RabbitMQ, tenant/clientId, dominio del frontend
+# con Kafka (EP5/EP6): en .env, COMPOSE_FILE=docker-compose.yml:docker-compose.kafka.yml
 docker compose up -d --build
 docker compose ps
+./deploy/kafka-admin.sh estado   # controllers, brokers y topics
 ```
+
+El stack con Kafka usa cerca de 4,5 GB de RAM; en AWS corre en una `t3.large` (8 GB).
 
 Para probarlo en local sin cuentas de Entra ID, [`docs/evidencia/ep3-ep4/pruebas-locales/levantar.sh`](docs/evidencia/ep3-ep4/pruebas-locales/levantar.sh)
 levanta el mismo stack con un emisor de JWT de prueba y [`pruebas.sh`](docs/evidencia/ep3-ep4/pruebas-locales/pruebas.sh)
@@ -211,6 +249,8 @@ comportamiento de la UI según el rol: [`docs/evidencia/ep2/usuario-sin-rol.md`]
 (registro de autoservicio, sin botones de edición) y [`docs/evidencia/ep2/usuario-encargado.md`](docs/evidencia/ep2/usuario-encargado.md)
 (CRUD completo habilitado). Configuración en consola de AWS API Gateway y Microsoft
 Entra ID en [`docs/evidencia/ep2/api-gateway-y-entra.md`](docs/evidencia/ep2/api-gateway-y-entra.md).
+
+**EP5/EP6:** evidencia en [`docs/evidencia/ep5-ep6/`](docs/evidencia/ep5-ep6/README.md): Monitoreo con una lectura que pasa a crítico y el aviso, Administrar Kafka (topics, configuración, consumer groups y lag), Kafka UI, el DLT, el 403 de un usuario sin rol y las salidas de `kafka-admin.sh`.
 
 **EP3/EP4:** evidencia en [`docs/evidencia/ep3-ep4/`](docs/evidencia/ep3-ep4/), con el mismo formato que la de EP2:
 el recorrido en producción con login real ([`flujo-encargado.md`](docs/evidencia/ep3-ep4/flujo-encargado.md)), el
