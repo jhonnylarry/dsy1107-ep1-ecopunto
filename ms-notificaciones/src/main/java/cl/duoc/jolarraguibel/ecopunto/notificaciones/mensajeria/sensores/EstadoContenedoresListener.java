@@ -30,7 +30,7 @@ public class EstadoContenedoresListener {
         this.validator = validator;
     }
 
-    @KafkaListener(id = "notificaciones-estado", topics = "${ecopunto.sensores.topic-estado}")
+    @KafkaListener(id = "notificaciones-estado", idIsGroup = false, topics = "${ecopunto.sensores.topic-estado}")
     public void recibir(ConsumerRecord<String, EstadoContenedorEvent> registro) {
         EstadoContenedorEvent evento = registro.value();
         validar(evento);

@@ -29,7 +29,7 @@ public class LecturaListener {
         this.validator = validator;
     }
 
-    @KafkaListener(id = "monitoreo-lecturas", topics = "${ecopunto.kafka.topic-lecturas}")
+    @KafkaListener(id = "monitoreo-lecturas", idIsGroup = false, topics = "${ecopunto.kafka.topic-lecturas}")
     public void recibir(ConsumerRecord<String, LecturaSensorEvent> registro) {
         LecturaSensorEvent lectura = registro.value();
         validar(registro.key(), lectura);
