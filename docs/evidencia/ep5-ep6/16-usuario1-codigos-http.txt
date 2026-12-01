@@ -1,0 +1,13 @@
+Sesión real de usuario1@jolarraguibel.onmicrosoft.com (token válido emitido por Entra ID, sin App Role).
+Códigos HTTP de las llamadas del frontend a la API (vía API Gateway), leídos desde el navegador:
+
+/admin-kafka
+  GET /api/kafka-admin/topics          403
+  GET /api/kafka-admin/grupos          403
+
+/monitoreo
+  GET /api/puntos-limpios              200   ← el token es válido y pasa el Gateway
+  GET /api/monitoreo/resumen           403   ← el microservicio exige ENCARGADO o ADMIN
+  GET /api/monitoreo/contenedores      403
+
+Sin token, las mismas rutas responden 401 en el Gateway (ver 12-gateway-401-sin-token.txt).

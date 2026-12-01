@@ -1,6 +1,6 @@
 # Evidencia EP5 / EP6 · Kafka en AWS
 
-Capturas y salidas tomadas el 01-12-2026 sobre el despliegue en AWS (EC2 backend `t3.large` con docker compose, frontend en https://ecopunto.larraguibel.dev), con la sesión del administrador.
+Capturas y salidas tomadas el 01-12-2026 sobre el despliegue en AWS (EC2 backend `t3.large` con docker compose, frontend en https://ecopunto.larraguibel.dev), con la sesión del administrador y, para los 403, la de usuario1.
 
 | Archivo | Qué muestra |
 |---|---|
@@ -17,5 +17,8 @@ Capturas y salidas tomadas el 01-12-2026 sobre el despliegue en AWS (EC2 backend
 | `11-dlt-lectura-invalida.txt` | Lectura con 140 %: ms-monitoreo la envía al DLT y ms-estadisticas la descarta con log |
 | `12-gateway-401-sin-token.txt` | El API Gateway responde 401 a las rutas nuevas sin token |
 | `13-estadisticas-sensores.jpg` | Sección *Sensores de llenado* en Estadísticas, alimentada por su propio consumer group |
+| `14-usuario1-admin-kafka-403.jpg` | usuario1 (sin rol) abre *Administrar Kafka* por URL: la API responde 403 y la página no muestra datos |
+| `15-usuario1-monitoreo-403.jpg` | usuario1 en *Monitoreo*: 403, requiere ENCARGADO o ADMIN |
+| `16-usuario1-codigos-http.txt` | Códigos HTTP de usuario1: 200 en una ruta de lectura y 403 en las de Kafka (validación en dos capas junto al 401) |
 
 La caída del broker 2 (`kafka-admin.sh caida 2` / `levantar 2`) se probó en la misma EC2: el ISR bajó a 2 y los líderes se reasignaron en ~14 s, y al volver el clúster recuperó el ISR completo y los líderes preferidos en ~35 s.
