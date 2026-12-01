@@ -1,0 +1,5 @@
+$ docker logs ecopunto-ms-monitoreo | grep DLT
+2026-12-01T04:28:33.392Z ERROR 1 --- [ms-monitoreo] [-lecturas-0-C-1] c.d.j.e.m.mensajeria.KafkaConfig         : [DLT] ecopunto.sensores.lecturas-0@3029 key=PL-1-VIDRIO → ecopunto.sensores.lecturas.DLT | motivo: LecturaInvalidaException: nivelLlenado debe estar entre 0 y 100
+
+$ docker logs ecopunto-ms-estadisticas | grep DESCARTADA
+2026-12-01T04:28:33.401Z ERROR 1 --- [ms-estadisticas] [-lecturas-0-C-1] c.d.j.e.e.m.s.SensoresKafkaConfig        : [DESCARTADA] ecopunto.sensores.lecturas-0@3029 key=PL-1-VIDRIO | motivo: LecturaInvalidaException: nivelLlenado debe estar entre 0 y 100

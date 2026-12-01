@@ -1,0 +1,20 @@
+$ docker compose ps
+NAME                          STATUS
+ecopunto-backend              Up 42 minutes
+ecopunto-db                   Up 48 minutes (healthy)
+ecopunto-kafka-broker-1       Up 21 minutes (healthy)
+ecopunto-kafka-broker-2       Up 14 minutes (healthy)
+ecopunto-kafka-broker-3       Up 21 minutes (healthy)
+ecopunto-kafka-controller-1   Up 21 minutes (healthy)
+ecopunto-kafka-controller-2   Up 21 minutes (healthy)
+ecopunto-kafka-controller-3   Up 21 minutes (healthy)
+ecopunto-kafka-ui             Up 37 minutes
+ecopunto-ms-estadisticas      Up 29 minutes
+ecopunto-ms-kafka-admin       Up 37 minutes
+ecopunto-ms-monitoreo         Up 29 minutes
+ecopunto-ms-notificaciones    Up 29 minutes
+ecopunto-ms-rabbit-admin      Up 42 minutes
+ecopunto-ms-sensores          Up 36 minutes
+ecopunto-ms-tickets           Up 42 minutes
+ecopunto-rabbit1              Up 48 minutes (healthy)
+ecopunto-rabbit2              Up 48 minutes (healthy)

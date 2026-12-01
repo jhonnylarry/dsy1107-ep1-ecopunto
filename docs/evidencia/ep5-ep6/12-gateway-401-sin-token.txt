@@ -1,0 +1,4 @@
+$ curl -i https://mld2c6mojh.execute-api.us-east-1.amazonaws.com/api/kafka-admin/cluster   # sin token
+HTTP/2 401 
+$ ... /api/monitoreo/resumen  # sin token
+HTTP/2 401 

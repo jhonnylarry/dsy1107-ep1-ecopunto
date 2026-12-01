@@ -70,9 +70,12 @@ Todo lo que está detrás del Gateway corre en la EC2 del backend con un único
 | `frontend/` — Angular + MSAL (login, guard, interceptor, CRUD por rol, reportes, tickets, estadísticas y administración de RabbitMQ) | ✅ Desplegado en AWS |
 | `backend/` — Spring Boot Resource Server y productor de eventos | ✅ Valida JWT real (issuer/audience/firma/rol), publica con confirmaciones |
 | Tenant / App Registration en Entra ID (roles `ENCARGADO` y `ADMIN`) | ✅ Configurado, login end-to-end verificado |
-| AWS API Gateway (HTTP API, 12 rutas con JWT authorizer) | ✅ Funcionando, con CORS configurado |
+| AWS API Gateway (HTTP API, 19 rutas con JWT authorizer) | ✅ Funcionando, con CORS configurado |
 | Mensajería RabbitMQ (EP3): productor + 4 microservicios, ACK manual, reintentos, DLQ, idempotencia | ✅ Desplegado en AWS con docker-compose |
 | Clúster RabbitMQ de 2 nodos, colas quorum, exchanges direct y topic | ✅ Desplegado en AWS ([capturas](docs/evidencia/ep3-ep4/cluster-rabbitmq-aws.md)) |
+| Streaming con Kafka (EP5): clúster KRaft de 3 controllers + 3 brokers, 3 topics con 3 particiones y RF 3, Kafka UI | ✅ Desplegado en AWS ([diseño](docs/streaming.md), [evidencia](docs/evidencia/ep5-ep6/README.md)) |
+| ms-sensores (productor), ms-monitoreo, consumidores en ms-estadisticas y ms-notificaciones, DLT | ✅ Flujo lectura → estado crítico → aviso verificado en AWS |
+| ms-kafka-admin + página *Administrar Kafka* + `deploy/kafka-admin.sh` (topics, configuración, consumer groups, lag) | ✅ Desplegado, solo rol `ADMIN` |
 | Pruebas de punta a punta del stack completo | ✅ 38 de 38 en local ([matriz](docs/evidencia/ep3-ep4/pruebas-locales.md)) y flujo con login real en producción ([evidencia](docs/evidencia/ep3-ep4/flujo-encargado.md)) |
 
 ## Entidades del dominio
@@ -107,9 +110,11 @@ dsy1107-ep1-ecopunto/
 ├── docs/
 │   ├── mensajeria.md        ← diseño e implementación de la mensajería (EP3/EP4)
 │   ├── despliegue-ep3.md    ← despliegue en AWS del stack completo
+│   ├── streaming.md         ← diseño e implementación de Kafka (EP5/EP6)
 │   ├── guion-demo-ep4.md    ← guion de la demo EP4
-│   ├── presentacion/        ← presentaciones EP2 y EP4
-│   └── evidencia/           ← evidencia por evaluación: ep2/ (presentación anterior) y ep3-ep4/ (actual)
+│   ├── guion-demo-ep6.md    ← guion de la demo EP6
+│   ├── presentacion/        ← presentaciones EP2, EP4 y EP6
+│   └── evidencia/           ← evidencia por evaluación: ep2/, ep3-ep4/ y ep5-ep6/ (actual)
 ├── frontend/            ← Angular 22 + @azure/msal-angular
 ├── backend/             ← Spring Boot 4 · Java 21 · Resource Server OAuth2/JWT · PRODUCTOR
 ├── ms-notificaciones/   ← consumidor: avisos de reportes creados y resueltos

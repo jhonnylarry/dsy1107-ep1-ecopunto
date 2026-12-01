@@ -1,0 +1,4 @@
+2026-12-01T04:37:36.595Z  INFO 1 --- [ms-notificaciones] [es-estado-0-C-1] c.d.j.e.n.m.s.EstadoContenedoresListener : [ESTADO] ecopunto.contenedores.estado-0@263 PL-3-VIDRIO CRITICO → NORMAL (8%)
+2026-12-01T04:40:11.631Z  INFO 1 --- [ms-notificaciones] [es-estado-0-C-1] c.d.j.e.n.m.s.EstadoContenedoresListener : [ESTADO] ecopunto.contenedores.estado-0@279 PL-3-VIDRIO NORMAL → ALERTA (77%)
+2026-12-01T04:40:41.676Z  INFO 1 --- [ms-notificaciones] [es-estado-0-C-1] c.d.j.e.n.m.s.EstadoContenedoresListener : [ESTADO] ecopunto.contenedores.estado-0@286 PL-3-VIDRIO ALERTA → CRITICO (90%)
+2026-12-01T04:40:41.691Z  INFO 1 --- [ms-notificaciones] [es-estado-0-C-1] c.d.j.e.n.dominio.NotificacionService    : [NOTIFICACION] para=encargados@ecopunto.cl | asunto="Contenedor PL-3-VIDRIO en nivel crítico (90%)" | El contenedor de VIDRIO del punto limpio #3 está al 90% (promedio reciente 85%). Programar el retiro antes de que se desborde.

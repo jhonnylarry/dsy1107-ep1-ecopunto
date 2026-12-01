@@ -1,0 +1,26 @@
+$ ./deploy/kafka-admin.sh topics
+Topic: ecopunto.sensores.lecturas.DLT	TopicId: rd9lP_rrTrO3dalWDgqLvQ	PartitionCount: 3	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,retention.ms=1209600000,retention.bytes=52428800
+	Topic: ecopunto.sensores.lecturas.DLT	Partition: 0	Leader: 5	Replicas: 5,6,4	Isr: 6,4,5	Elr: 	LastKnownElr: 
+	Topic: ecopunto.sensores.lecturas.DLT	Partition: 1	Leader: 6	Replicas: 6,4,5	Isr: 6,4,5	Elr: 	LastKnownElr: 
+	Topic: ecopunto.sensores.lecturas.DLT	Partition: 2	Leader: 4	Replicas: 4,5,6	Isr: 6,4,5	Elr: 	LastKnownElr: 
+Topic: ecopunto.sensores.lecturas	TopicId: NnYMjU__RXuq_PH9B8LWYQ	PartitionCount: 3	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,retention.ms=604800000,retention.bytes=104857600
+	Topic: ecopunto.sensores.lecturas	Partition: 0	Leader: 4	Replicas: 4,5,6	Isr: 6,4,5	Elr: 	LastKnownElr: 
+	Topic: ecopunto.sensores.lecturas	Partition: 1	Leader: 5	Replicas: 5,6,4	Isr: 6,4,5	Elr: 	LastKnownElr: 
+	Topic: ecopunto.sensores.lecturas	Partition: 2	Leader: 6	Replicas: 6,4,5	Isr: 6,4,5	Elr: 	LastKnownElr: 
+Topic: ecopunto.contenedores.estado	TopicId: g-0aM_jWToWW8TlIrLxN5Q	PartitionCount: 3	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=compact,min.cleanable.dirty.ratio=0.1,segment.ms=3600000
+	Topic: ecopunto.contenedores.estado	Partition: 0	Leader: 4	Replicas: 4,5,6	Isr: 6,4,5	Elr: 	LastKnownElr: 
+	Topic: ecopunto.contenedores.estado	Partition: 1	Leader: 5	Replicas: 5,6,4	Isr: 6,4,5	Elr: 	LastKnownElr: 
+	Topic: ecopunto.contenedores.estado	Partition: 2	Leader: 6	Replicas: 6,4,5	Isr: 6,4,5	Elr: 	LastKnownElr: 
+
+$ ./deploy/kafka-admin.sh grupos
+GROUP                                      STATE               
+ecopunto-monitoreo                         Stable              
+ecopunto-estadisticas-sensores             Stable              
+ecopunto-notificaciones-sensores           Stable              
+
+$ ./deploy/kafka-admin.sh lag ecopunto-estadisticas-sensores
+
+GROUP                          TOPIC                      PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                                                    HOST            CLIENT-ID
+ecopunto-estadisticas-sensores ecopunto.sensores.lecturas 0          5358            5358            0               consumer-ecopunto-estadisticas-sensores-1-3562257e-f7fe-4e2c-8b6d-854face03936 /172.18.0.19    consumer-ecopunto-estadisticas-sensores-1
+ecopunto-estadisticas-sensores ecopunto.sensores.lecturas 1          2472            2472            0               consumer-ecopunto-estadisticas-sensores-2-fbb0ef22-5371-45d7-af51-faa35e22f681 /172.18.0.19    consumer-ecopunto-estadisticas-sensores-2
+ecopunto-estadisticas-sensores ecopunto.sensores.lecturas 2          3296            3296            0               consumer-ecopunto-estadisticas-sensores-3-1842b414-a6d3-4be5-bb1e-6b4d029a93d4 /172.18.0.19    consumer-ecopunto-estadisticas-sensores-3
