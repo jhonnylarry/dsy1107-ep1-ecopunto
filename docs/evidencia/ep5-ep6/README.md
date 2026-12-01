@@ -20,5 +20,10 @@ Capturas y salidas tomadas el 01-12-2026 sobre el despliegue en AWS (EC2 backend
 | `14-usuario1-admin-kafka-403.jpg` | usuario1 (sin rol) abre *Administrar Kafka* por URL: la API responde 403 y la página no muestra datos |
 | `15-usuario1-monitoreo-403.jpg` | usuario1 en *Monitoreo*: 403, requiere ENCARGADO o ADMIN |
 | `16-usuario1-codigos-http.txt` | Códigos HTTP de usuario1: 200 en una ruta de lectura y 403 en las de Kafka (validación en dos capas junto al 401) |
+| `17-kafka-ui-brokers.jpg` | Kafka UI (http://34.203.5.9:8089, con login): 3 brokers (4, 5, 6), controller KRaft activo, 59/59 particiones en línea y 0 réplicas fuera de sincronía |
+| `18-kafka-ui-topics.jpg` | Los 3 topics `ecopunto.*` con 3 particiones y RF 3 (más `__consumer_offsets`, interno) |
+| `19-kafka-ui-mensajes-key-particion-offset.jpg` | Mensajes de `ecopunto.sensores.lecturas` con key = contenedor, partición y offset |
+| `20-kafka-ui-consumer-groups.jpg` | Los 3 consumer groups con 3 miembros cada uno |
+| `21-kafka-ui-dlt.jpg` | La lectura inválida de `PL-1-VIDRIO` en `ecopunto.sensores.lecturas.DLT` |
 
 La caída del broker 2 (`kafka-admin.sh caida 2` / `levantar 2`) se probó en la misma EC2: el ISR bajó a 2 y los líderes se reasignaron en ~14 s, y al volver el clúster recuperó el ISR completo y los líderes preferidos en ~35 s.
