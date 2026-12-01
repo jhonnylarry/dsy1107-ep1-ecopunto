@@ -43,19 +43,25 @@ x-broker-env: &broker-env
   KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
   KAFKA_HEAP_OPTS: "-Xms384m -Xmx384m"
 
+# Los healthchecks usan las herramientas de Kafka (verifican el protocolo, no solo el
+# puerto), pero cada uno levanta una JVM: se corren con heap chico y JIT C1, y cada 30 s
+# una vez arriba (cada 5 s durante el arranque) para no saturar los 2 vCPU de la EC2.
+
 x-controller-health: &controller-health
-  test: ["CMD-SHELL", "/opt/kafka/bin/kafka-metadata-quorum.sh --bootstrap-controller localhost:9093 describe --status >/dev/null 2>&1"]
-  interval: 10s
-  timeout: 10s
-  retries: 18
-  start_period: 20s
+  test: ["CMD-SHELL", "KAFKA_HEAP_OPTS='-Xms16m -Xmx64m' KAFKA_JVM_PERFORMANCE_OPTS='-XX:+UseSerialGC -XX:TieredStopAtLevel=1' /opt/kafka/bin/kafka-metadata-quorum.sh --bootstrap-controller localhost:9093 describe --status >/dev/null 2>&1"]
+  interval: 30s
+  timeout: 20s
+  retries: 6
+  start_period: 90s
+  start_interval: 5s
 
 x-broker-health: &broker-health
-  test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
-  interval: 10s
-  timeout: 10s
-  retries: 18
-  start_period: 30s
+  test: ["CMD-SHELL", "KAFKA_HEAP_OPTS='-Xms16m -Xmx64m' KAFKA_JVM_PERFORMANCE_OPTS='-XX:+UseSerialGC -XX:TieredStopAtLevel=1' /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+  interval: 30s
+  timeout: 20s
+  retries: 6
+  start_period: 90s
+  start_interval: 5s
 
 # Variables comunes de los microservicios que usan Kafka.
 x-kafka-service-env: &kafka-service-env
