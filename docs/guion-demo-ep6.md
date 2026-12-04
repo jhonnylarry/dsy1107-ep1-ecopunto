@@ -28,7 +28,7 @@ docker logs -f --since 1m ecopunto-ms-notificaciones | grep -E "ESTADO|NOTIFICAC
   3. http://34.203.5.9:8089 (Kafka UI, ya con login). Va por IP y no por el dominio: los dominios `.dev` están en la lista HSTS de los navegadores y obligan a usar HTTPS, que Kafka UI no tiene.
   4. Consola de AWS en API Gateway → `mld2c6mojh`.
   5. Entra ID → *Usuarios* y *App Roles*.
-  6. Management UI de RabbitMQ (`:15672`), ya con login.
+  6. Management UI de RabbitMQ en http://34.203.5.9:15672, ya con login (también por IP).
 - Ventana privada con la sesión de **usuario1**, para el 403.
 - Elige un contenedor que esté en NORMAL (por ejemplo `PL-3-VIDRIO`) para forzar el crítico.
 
@@ -141,7 +141,9 @@ Pasa a la **diapositiva 11** y di: *"Ahora muestro que funciona en la nube."*
 docker logs --tail 5 ecopunto-ms-monitoreo | grep DLT
 ```
 
-> "Publiqué una lectura con 140 %. Monitoreo la rechaza por validación, y como reintentar no la va a arreglar, la manda al DLT con el motivo. El consumidor sigue con la siguiente." Muestra el mensaje en Kafka UI en `ecopunto.sensores.lecturas.DLT`, con los headers `kafka_dlt-*`.
+> "Publiqué una lectura con 140 %. Monitoreo la rechaza por validación, y como reintentar no la va a arreglar, la manda al DLT con el motivo. El consumidor sigue con la siguiente."
+
+- Muestra el mensaje en Kafka UI, en `ecopunto.sensores.lecturas.DLT`, con los headers `kafka_dlt-*`.
 
 - Ahora el broker:
 
